@@ -68,7 +68,7 @@ function advance(dt,t){if(!on.e)return;const want=held||goal,free=t-looked>700;
   wake()}else waiting=0;
  if(!want&&spd==0&&dir)dir=0;
  // after a picked walk, turn to the best view of the room
- if(spinTo!==null){if(want||P.size)spinTo=null;else{const off=near(spinTo,C.b),k=1-Math.exp(-dt/420);C.b+=off*k;C.p+=(-6-C.p)*k;wake();if(Math.abs(off)<.4)spinTo=null}}
+ if(spinTo!==null){if(held||goal||P.size)spinTo=null;else{const off=near(spinTo,C.b),k=1-Math.exp(-dt/420);C.b+=off*k;C.p+=(-6-C.p)*k;wake();if(Math.abs(off)<.4)spinTo=null}}
  const p=spot(on.e,on.s);pos.x=p[0];pos.y=p[1];pos.z=p[2];show2(dt);where();
  if(waiting>700){if(!tipKey)tip('opening')}else if(tipKey=='opening')tip();
  if(spd>.03||t-fed>400){if(t-fed>160){fed=t;feed()}}
