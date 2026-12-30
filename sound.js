@@ -1,0 +1,23 @@
+// Every sound is made here, nothing is downloaded: water, birds by day, crickets by night, footsteps
+const Sound=(()=>{let c,out,water,wp,wl,room,timer,on=false,near=0,night=0,open=0,beat=0;
+ const noise=(sec,brown)=>{const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=brown?(l+.02*w)/1.02:w;d[i]=brown?l*3.5:w}const f=Math.floor(c.sampleRate*.05);for(let i=0;i<f;i++){const k=i/f;d[i]=d[i]*k+d[d.length-f+i]*(1-k)}return b};
+ const node=(t,p={},...to)=>{const n=c['create'+t]();for(const k in p)n[k]?.setValueAtTime?n[k].value=p[k]:n[k]=p[k];let q=n;for(const x of to){q.connect(x);q=x}return n};
+ function build(){c=new(window.AudioContext||webkitAudioContext)();out=node('Gain',{gain:0},node('DynamicsCompressor'),c.destination);
+  wp=c.createStereoPanner?node('StereoPanner',{},out):node('Gain',{},out);wl=node('BiquadFilter',{type:'lowpass',frequency:6000},wp);water=node('Gain',{gain:0},wl);
+  for(const[f,q,g]of[[1900,.5,.040],[5200,.6,.060]]){const s=c.createBufferSource();s.buffer=noise(3.1+f/2000);s.loop=true;const a=node('Gain',{gain:g},water),l=c.createOscillator(),lg=node('Gain',{gain:g*.35},a.gain);l.frequency.value=.3+f/3000;l.connect(lg);l.start();s.connect(node('BiquadFilter',{type:'bandpass',frequency:f,Q:q},node('BiquadFilter',{type:'lowpass',frequency:750},a)));s.start()}
+  const s=c.createBufferSource();s.buffer=noise(4,true);s.loop=true;room=node('Gain',{gain:.012},out);s.connect(node('BiquadFilter',{type:'lowpass',frequency:260},room));s.start()}
+ const at=(pan,g)=>{const p=c.createStereoPanner?node('StereoPanner',{pan},out):out;return node('Gain',{gain:g},node('BiquadFilter',{type:'lowpass',frequency:900+open*7000},p))};
+ const tone=(d,t,f0,f1,len,g,type='sine')=>{const o=c.createOscillator(),a=node('Gain',{gain:0},d);o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+len*.18);a.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(a);o.start(t);o.stop(t+len+.02)};
+ // one bubble: a note that starts at once, slides up and dies away
+ const blip=(t,f0,f1,len,g)=>{const o=c.createOscillator(),a=node('Gain',{gain:0},water);o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+len);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.002);a.gain.setTargetAtTime(0,t+.002,len*.32);o.connect(a);o.start(t);o.stop(t+len*2.2)};
+ function tick(){if(!on||c.state!='running')return;const t=c.currentTime+.03,r=Math.random;
+  if(near>.05){const n=26+Math.floor(r()*12);for(let i=0;i<n;i++){const f=480*Math.pow(5.4,r()),l=.010+r()*r()*.055;blip(t+r()*.25,f,f*(1.08+r()*.35),l,(.022+.12*r()*r()*r())*Math.pow(500/f,.35))}}
+  if(night<.45&&r()<.055){const d=at(r()*1.6-.8,(.10+.16*open)*(1-night)),b=2300+r()*1500,n=2+Math.floor(r()*5);let q=t;for(let i=0;i<n;i++){tone(d,q,b*(1+r()*.25),b*(.75+r()*.6),.06+r()*.09,.5);q+=.10+r()*.13}}
+  if(night>.55)for(const[k,b,pan]of[[0,4310,-.5],[1,4620,.6]]){if(((beat+k*2)%(3+k))==0){const d=at(pan,(.03+.10*open)*night);for(let i=0;i<4;i++)tone(d,t+i*.036+k*.09,b,b*.985,.030,.6)}}beat++}
+ return{get on(){return on},async set(v){if(v&&!c)try{build()}catch{return on=false}on=v&&!!c;if(on){await c.resume();out.gain.cancelScheduledValues(c.currentTime);out.gain.setTargetAtTime(.9,c.currentTime,.7);timer??=setInterval(tick,250)}else if(c)out.gain.setTargetAtTime(0,c.currentTime,.15);return on},
+  // where you stand decides how loud the fountain is and from which ear
+  place(x,y,b,k,isOut,ground){if(!on)return;night=k;const dx=2.75-x,dy=8.63-y,d=Math.hypot(dx,dy);near=ground?1/(1+d*d*(isOut?.08:.22)):0;open=isOut?1:.25;const T=c.currentTime;water.gain.setTargetAtTime(near*1.1,T,.25);wl.frequency.setTargetAtTime(isOut?7500:1500,T,.3);if(wp.pan)wp.pan.setTargetAtTime(Math.sin(Math.atan2(dx,dy)-b*Math.PI/180)*Math.min(.75,d*.3),T,.1)},
+  step(){if(!on)return;const t=c.currentTime+.01,hit=(at,g,f,len,q)=>{const s=c.createBufferSource();s.buffer=noise(.3);const a=node('Gain',{gain:0},out);a.gain.setValueAtTime(.0001,at);a.gain.linearRampToValueAtTime(g,at+.014);a.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(node('BiquadFilter',{type:'bandpass',frequency:f,Q:q},node('BiquadFilter',{type:'lowpass',frequency:750},a)));s.start(at);s.stop(at+len)};
+   hit(t,.55,190+Math.random()*50,.11,1.1);hit(t,.30,95,.16,.9);hit(t+.03,.09,420+Math.random()*160,.16,.6)},
+  quiet(h){if(!c||!on)return;h?c.suspend():c.resume()}}})();
+document.addEventListener('visibilitychange',()=>Sound.quiet(document.hidden));

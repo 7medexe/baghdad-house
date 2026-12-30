@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>بيت بغدادي · A house in Baghdad</title>
+<meta property="og:title" content="بيت بغدادي"><meta property="og:description" content="ادخل وتمشّى بالبيت"><meta property="og:image" content="https://7medexe.github.io/baghdad-house/og.jpg"><meta property="og:url" content="https://7medexe.github.io/baghdad-house/">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=El+Messiri:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#f6efe4;--dim:#cbbfae;--cream:#efe6d8;--dark:#1a1613;--panel:rgba(27,22,19,.78);--line:rgba(255,238,215,.14);--ease:cubic-bezier(.22,.8,.24,1);--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#1a1613;color:var(--ink);font:16px/1.4 "Hanken Grotesk","IBM Plex Sans Arabic",system-ui,sans-serif;color-scheme:dark;overflow:hidden;-webkit-user-select:none;user-select:none}
+[lang=ar]{line-height:1.6}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+svg.k{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+#app{position:fixed;inset:0;overflow:hidden;height:100vh;height:100dvh}
+.glass{background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+[hidden]{display:none!important}
+/* walking */
+#walk{position:absolute;inset:0;touch-action:none;cursor:grab}#walk.drag{cursor:grabbing}#walk.ruler{cursor:crosshair}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+#walk::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(14,10,8,.5),transparent 130px),linear-gradient(0deg,rgba(14,10,8,.5),transparent 190px)}
+#top{position:absolute;z-index:5;inset:0 0 auto;padding:calc(14px + var(--t)) 16px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+#top .row{pointer-events:auto;direction:ltr}
+#name{margin:0;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.015em;text-shadow:0 1px 14px rgba(0,0,0,.55)}[lang=ar] #name{letter-spacing:0;line-height:1.4}
+.row{display:flex;gap:8px}
+.ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .15s}
+.ic:active,.pill:active,.big:active,#go button:active{transform:scale(.96)}
+.ic b{font-weight:600;font-size:17px;line-height:1}
+#tip{position:absolute;z-index:5;left:50%;top:calc(84px + var(--t));transform:translateX(-50%);padding:10px 18px;border-radius:22px;font-size:16px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+#tip.off{opacity:0}
+#bar{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(16px + var(--b));max-width:560px;margin:auto;display:grid;gap:10px;transition:opacity .35s}
+#go{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;transition:opacity .3s}
+#go button{height:50px;padding:0 18px;border-radius:25px;background:var(--cream);color:var(--dark);font-size:17px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:9px;box-shadow:0 6px 22px rgba(0,0,0,.3);transition:transform .15s}
+#go svg{width:18px;height:18px;stroke-width:2.6}
+#app.moving #go{opacity:0;pointer-events:none}
+.big{flex:1;height:50px;border-radius:25px;font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;transition:transform .15s}
+/* the overhead view */
+#over{position:absolute;inset:0;z-index:10;background:#2e2822;visibility:hidden;opacity:0;transition:opacity .4s,visibility .4s}#over.on{visibility:visible;opacity:1}
+#stage{position:absolute;inset:0;touch-action:none;cursor:grab;overflow:hidden;transition:background-color .5s}#stage.drag{cursor:grabbing}
+.view{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.view img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
+.pic{position:absolute;inset:0}.view.cut .pic{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+.wrap{position:absolute;inset:0;transition:opacity .5s var(--ease),transform .7s var(--ease)}.wrap.in{opacity:0}
+.dot{position:absolute;left:0;top:0;height:34px;padding:0 13px;border-radius:17px;background:var(--cream);color:var(--dark);font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4);transition:opacity .25s;z-index:2}
+.dot::before{content:"";position:absolute;inset:-6px -4px}
+.dot.me{background:#e9a95f}
+#dots{position:absolute;inset:0;pointer-events:none}#dots .dot{pointer-events:auto}
+#dock{position:absolute;left:12px;right:12px;bottom:calc(12px + var(--b));border-radius:24px;padding:8px 0 4px;max-width:520px;margin:auto}
+#dock p{margin:12px 0 0;padding:0 18px;color:var(--dim);font-size:15px}
+#x{position:absolute;right:16px;top:calc(14px + var(--t))}
+#rooms{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}#rooms::-webkit-scrollbar{display:none}
+.pill{flex:none;height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--line);font-size:16px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px;transition:transform .15s}
+.pill.go,.pill[aria-pressed=true]{background:var(--cream);color:var(--dark);border-color:var(--cream)}
+#floors{display:grid;grid-template-columns:repeat(4,1fr);margin:0 8px}
+#floors button{height:48px;border-radius:17px;font-size:16px;font-weight:500;color:var(--dim)}#floors button[aria-pressed=true]{color:var(--ink);background:rgba(255,238,215,.15);font-weight:600}
+/* the door */
+#door{position:absolute;inset:0;z-index:20;background:#1a1613;overflow:hidden;transition:opacity 1.1s .25s,visibility 1.4s}
+#door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:10% 60%;transform-origin:44% 69%;animation:near 16s var(--ease) both;transition:transform 1.5s cubic-bezier(.6,0,.8,.4)}
+@keyframes near{from{transform:scale(1)}to{transform:scale(1.13)}}
+#door::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,10,8,.45),transparent 34%,transparent 45%,rgba(14,10,8,.86) 92%)}
+#door.open{opacity:0;visibility:hidden;pointer-events:none}#door.open img{animation-play-state:paused;transform:scale(3.4)!important;animation:none}
+#hi{position:absolute;z-index:1;left:24px;right:24px;bottom:calc(34px + var(--b));display:grid;justify-items:start;gap:4px;max-width:560px}
+#hi h2{margin:0;font:600 clamp(46px,14vw,86px)/1.2 "El Messiri","IBM Plex Sans Arabic",serif}
+#hi p{margin:0 0 20px;font-size:18px;max-width:34ch}
+#hi .pill{height:58px;border-radius:29px;padding:0 38px;font-size:19px;font-weight:600}
+#veil{position:absolute;inset:0;z-index:4;background:#1a1613;opacity:0;pointer-events:none;transition:opacity .28s}#veil.on{opacity:1}
+#oops{position:absolute;z-index:30;inset:auto 16px calc(150px + var(--b));max-width:420px;margin:auto;padding:14px 18px;border-radius:18px;text-align:center}
+@media(max-width:820px){.dot{height:29px;padding:0 9px;font-size:13px}.dot::before{inset:-8px -4px}}
+@media(min-width:821px){#top{padding:24px 28px 0}#name{font-size:32px}#bar{bottom:26px;max-width:640px}#dock{left:28px;right:auto;bottom:28px;width:430px;margin:0}#rooms{flex-wrap:wrap}#tip{top:34px}#x{right:28px;top:24px}#hi{left:56px;bottom:60px}}
+@media(min-aspect-ratio:1/1){#door img{object-position:50% 75%;transform-origin:22% 74%}}
+@media(max-height:520px){#bar{grid-auto-flow:column;max-width:none;align-items:center}.big{padding:0 16px}#go{justify-content:flex-start}#dock p{display:none}#tip{top:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style><link rel="icon" href="data:,"></head><body><div id="app">
+<div id="walk" tabindex="0" role="application"><canvas id="gl"></canvas></div>
+<div id="veil"></div>
+<div id="top"><h1 id="name" aria-live="polite"></h1><div class="row"><button id="snd" class="ic glass" aria-pressed="false"></button><button id="lang" class="ic glass"><b></b></button></div></div>
+<div id="tip" class="glass off" role="status"></div>
+<nav id="bar"><div id="go"></div><div class="row"><button id="all" class="big glass"><i></i><span></span></button><button id="sun" class="big glass"><i></i><span></span></button></div></nav>
+<div id="over" role="dialog" aria-modal="true" aria-hidden="true"><div id="stage" tabindex="0"></div><button id="x" class="ic glass"></button>
+<section id="dock" class="glass"><div id="floors" role="group"><button data-v="out"></button><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div><p id="s"></p><div id="rooms"></div></section></div>
+<div id="door"><img src="i/gate0.jpg" alt=""><div id="hi"><h2 lang="ar" dir="rtl">بيت بغدادي</h2><p></p><button id="in" class="pill go"></button></div></div>
+<div id="oops" class="glass" role="alert" hidden></div>
+</div><script src="data.js"></script><script src="gl.js"></script><script src="sound.js"></script><script src="app.js"></script></body></html>
