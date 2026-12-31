@@ -25,14 +25,14 @@ const Live=(cv=>{
  float nv=max(dot(nb,V),0.),L=dot(E,vec3(.3,.6,.1));
  vec3 R=reflect(-V,nb);E*=clamp(1.+dot(nb-n,normalize(vec3(.35,-.3,.8)))*1.1,.45,1.6);
  float rg=clamp(rough,.03,1.);vec3 f0=mix(vec3(.04),al,metal);vec3 F=f0+(max(vec3(1.-rg),f0)-f0)*pow(clamp(1.-nv,0.,1.),5.);
- vec3 PW=vec3(w.xy,w.z+z0);float ld=rg*7.;vec3 q0=normalize(PW+R*2.6-C0),q1=normalize(PW+R*2.6-C1);
+ vec3 PW=vec3(w.xy,w.z+z0);float ld=rg*7.;vec3 q0=normalize((PW-C0)+R*(2.6+length(PW-C0))),q1=normalize((PW-C1)+R*(2.6+length(PW-C1)));
  vec3 S=mix(envo(e0,q0,ld),envo(e1,q1,ld),emix)/ex;float occ=clamp(L*ex*2.4+.06,0.,1.);
  S=min(S,vec3(3.2)/ex);vec3 col=al*E*mix(1.-F,vec3(.42),metal)+S*F*occ*mix(1.,.75,rg)*(m==3&&metal<.5?.45:1.);
  if(coat>0.){float lc=1.2;vec3 S2=mix(envo(e0,q0,lc),envo(e1,q1,lc),emix)/ex;float Fc=(.04+.96*pow(1.-nv,5.))*coat;col=mix(col,S2*occ,Fc);}
  float alpha=1.;
  ${k=='G'?`if(m==10){float Fg=.05+.95*pow(1.-nv,5.);col=mix(envo(e0,q0,1.2),envo(e1,q1,1.2),emix)/ex*occ*.9;alpha=clamp(Fg*.6,.025,.38);}
   else if(m==11){col=vec3(.90,.86,.78)*E;alpha=.62;}
-  else if(m==12){vec2 c=w.xy-vec2(2.75,8.63);float rr=length(c),s=wv(w.xy*6.)+1.4*sin(rr*34.-T*5.)*exp(-rr*1.6);vec3 nn=normalize(vec3(dFdx(s),dFdy(s),0.)*.0+vec3(.05*cos(w.x*22.+T*1.7)+.05*c.x/max(rr,.05)*cos(rr*34.-T*5.)*exp(-rr*1.5),.05*cos(w.y*19.-T*1.4)+.05*c.y/max(rr,.05)*cos(rr*34.-T*5.)*exp(-rr*1.5),1.));float fw=.03+.97*pow(1.-max(dot(nn,V),0.),5.);vec3 rf=reflect(-V,nn);col=mix(vec3(.02,.09,.075)*E,mix(envo(e0,normalize(PW+rf*2.6-C0),1.),envo(e1,normalize(PW+rf*2.6-C1),1.),emix)/ex,fw);alpha=.55+.45*fw;}
+  else if(m==12){vec2 c=w.xy-vec2(2.75,8.63);float rr=length(c),s=wv(w.xy*6.)+1.4*sin(rr*34.-T*5.)*exp(-rr*1.6);vec3 nn=normalize(vec3(dFdx(s),dFdy(s),0.)*.0+vec3(.05*cos(w.x*22.+T*1.7)+.05*c.x/max(rr,.05)*cos(rr*34.-T*5.)*exp(-rr*1.5),.05*cos(w.y*19.-T*1.4)+.05*c.y/max(rr,.05)*cos(rr*34.-T*5.)*exp(-rr*1.5),1.));float fw=.03+.97*pow(1.-max(dot(nn,V),0.),5.);vec3 rf=reflect(-V,nn);col=mix(rr>2.6?vec3(.10,.27,.23)*max(E,vec3(.30)):vec3(.02,.09,.075)*E,mix(envo(e0,normalize((PW-C0)+rf*(2.6+length(PW-C0))),1.),envo(e1,normalize((PW-C1)+rf*(2.6+length(PW-C1))),1.),emix)/ex,fw);alpha=.55+.45*fw;}
   else if(m==13){col=mix(envo(e0,q0,.3),envo(e1,q1,.3),emix)/ex*.85;}
   else if(m==14){float Fg=.06+.9*pow(1.-nv,3.);col=S+vec3(.02);alpha=clamp(Fg,.08,.7);}`:''}
  ${k=='E'?`col=ec*em*(1.+.5*night)+al*E*.5;`:''}
@@ -102,7 +102,7 @@ const Live=(cv=>{
  // is a box of the house anywhere in view?
  function inside(r,z0,c){for(const[a,b,k,s]of[['f',null,0,1],['r','f',c.tx,1],['r','f',c.tx,-1],['u','f',c.ty,1],['u','f',c.ty,-1]]){const n=b?[0,1,2].map(i=>ax.f[i]*k-s*ax[a][i]):ax.f;let m=0;for(let i=0;i<3;i++){const lo=r[3+i]+(i==2?z0:0)-c.xyz[i],hi=r[6+i]+(i==2?z0:0)-c.xyz[i];m+=n[i]>0?n[i]*hi:n[i]*lo}if(m<0)return false}return true}
  // rooms behind solid walls are skipped: the apartment from the house, the back of the house from the street
- function hidden(r,c,f){if(f!=0||r[8]>3.9)return false;const inn=c.y>1.75;if(inn&&c.x<11.6&&r[3]>11.9&&r[4]>1.7)return true;if(inn&&c.x>11.9&&r[6]<11.6&&r[4]>1.7)return true;return c.y<0&&r[4]>6.4&&(r[3]>5.7||r[6]>5.7&&r[4]>11.4)}
+ function hidden(r,c,f){const inn=c.y>1.75;if(c.x>11.87&&c.x<14.03)return false;if(f)return inn&&(c.x<11.6&&r[3]>14.3&&r[4]>5.9||c.x>14.27&&r[6]<11.6&&r[4]>6.2);if(r[8]>3.9)return false;if(inn&&c.x<11.6&&r[3]>14.3&&r[4]>1.7)return true;if(inn&&c.x>14.03&&r[6]<11.6&&r[4]>1.7)return true;return c.y<0&&r[4]>6.4&&(r[3]>5.7||r[6]>5.7&&r[4]>11.4)}
  const GM={glass:10,sheer:11,pool:12,water:12,mirror:13,tglass:14};let ping=0,stat={};
  function draw(c,o,rings){const w=cv.width,h=cv.height;targets(w,h);const fl=floors[o.f];if(!fl?.ready)return false;c.xyz=[c.x,c.y,c.z];basis(c);gl.bindFramebuffer(gl.FRAMEBUFFER,FB.ms.f);gl.viewport(0,0,w,h);gl.clearColor(.2,.2,.2,1);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
   const z0=o.z0;let calls=0,tris=0;const E0=env[o.e0]?.t?env[o.e0]:null,E1=env[o.e1]?.t?env[o.e1]:E0;
