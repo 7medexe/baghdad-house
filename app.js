@@ -23,9 +23,10 @@ function frame(t){if(!run)return;requestAnimationFrame(frame);if(Live.lost||over
  if(mark.a>0&&!goal)mark.a=Math.max(0,mark.a-dt/300);
  // the room's own reflections, eased from one room to the next
  const near=mirrorAt();if(near!=mirrors.b){if(mirrors.m>=1||!mirrors.b){mirrors.a=mirrors.b||near;mirrors.b=near;mirrors.m=mirrors.a==near?1:0}Live.mirror(near)}mirrors.m=Math.min(1,mirrors.m+dt/900);
- const A=N[mirrors.a],B=N[mirrors.b];const ok=Live.draw({...C,...pos},{f:floor,z0:BASE[floor],e0:mirrors.a,e1:mirrors.b,emix:mirrors.m,c0:[A.x,A.y,A.z],c1:[B.x,B.y,B.z],night:S.night,ex:EX(),key:.35,eye:first?1:1-Math.exp(-dt/420)},mark.a>0?[mark]:[]);if(ok)first=false;
+ const A=N[mirrors.a],B=N[mirrors.b];const od={street:1,carport:.6,terrace:1}[here]||0;dusk=first?od:dusk+(od-dusk)*(1-Math.exp(-dt/600));const ok=Live.draw({...C,...pos},{f:floor,z0:BASE[floor],e0:mirrors.a,e1:mirrors.b,emix:mirrors.m,c0:[A.x,A.y,A.z],c1:[B.x,B.y,B.z],night:S.night,ex:EX(),key:.35*(1-.56*dusk*S.night),eye:first?1:1-Math.exp(-dt/420)},mark.a>0?[mark]:[]);if(ok)first=false;
  arrows();face();Sound.place(pos.x,pos.y,C.b,S.night,!!N[here]?.out&&floor==0,floor==0)}
 const EX=()=>1.6+(N[here]?.out?-.9:0)*(1-S.night)+S.night*1.4;
+let dusk=0;
 const SEEN=Object.keys(N).filter(k=>!N[k].x_);
 function mirrorAt(){let b=null,d=1e9;for(const k of SEEN){const n=N[k];if(n.f!=floor)continue;let q=Math.hypot(n.x-pos.x,n.y-pos.y);if(k==here)q-=1.5;if(q<d){d=q;b=k}}return b}
 const proj=(x,y,z)=>{const B=C.b*RAD,p=C.p*RAD,s=Math.sin(B),o=Math.cos(B),sp=Math.sin(p),cp=Math.cos(p),dx=x-pos.x,dy=y-pos.y,dz=z-pos.z,f=dx*s*cp+dy*o*cp+dz*sp,r=dx*o-dy*s,u=-dx*s*sp-dy*o*sp+dz*cp;return[(r/f/C.tx+1)*W()/2,(1-u/f/C.ty)*H()/2,f]};
