@@ -1,5 +1,26 @@
 # January 2027
 
+## 1 January 2027, night: much lighter
+
+Measured on the same machine, before and after. Pictures were compared from the same spots.
+
+| | before | after |
+|---|---|---|
+| Downloaded before you can enter | 17.6 MB | 4.2 MB |
+| Time to the door at 5 Mbit/s | 29.0 s | 7.3 s |
+| Time to the door at 20 Mbit/s | 8.1 s | 2.3 s |
+| Triangles, ground floor | 1.67 million | 0.78 million |
+| Most triangles in one view, office | 953 000 | 22 000 |
+| Most triangles in one view, street | 824 000 | 177 000 |
+
+- Shapes are simplified within 4 mm, protecting the baked light; leaves are fewer and slightly larger.
+- What can be seen was worked out in advance for every walkable spot and stair step. Checked from 510 random viewpoints: nothing visible goes missing. The old rule hid real things behind glass.
+- The door opens on the front of the house; the rest of the ground floor follows by itself.
+- One reflection look-up per pixel instead of two; the picture has a fixed budget of pixels and a few fixed sizes, so it no longer keeps changing size.
+- Shaders are built without freezing the page, where the browser allows it. Plain materials are half size on phones.
+- A 3 cm slit in the ceiling of two bedrooms is closed. Better standing spots in the apartment stairs, bathrooms, terrace, store and roof kitchen.
+- **Not measured:** frame rate on a real iPhone or Mac.
+
 ## 1 January 2027, evening: the map crash
 
 - **Cause:** the plan pictures were laid out at full size, which a phone with a 3x screen turns into layers of about 260 MB each, three of them at once. In Safari's engine, opening the map took the page from 1.43 GB to 2.99 GB. iPhones close a page that asks for that much.
