@@ -1,5 +1,15 @@
 # January 2027
 
+## 1 January 2027, evening: the map crash
+
+- **Cause:** the plan pictures were laid out at full size, which a phone with a 3x screen turns into layers of about 260 MB each, three of them at once. In Safari's engine, opening the map took the page from 1.43 GB to 2.99 GB. iPhones close a page that asks for that much.
+- **Fix:** the whole plan is now one canvas the size of the screen. Opening it in the same test goes from 1.45 GB to 1.80 GB. Pictures are released when the plan closes, and a large one is fetched only for a floor you zoom into.
+- The walk releases the light of hours and floors you are not in. First floor at midday after changing hours: textures 561 MB before, 388 MB after.
+- One floor at a time on the plan, without faint copies of the others. The outside views have a readable bar. Your dot stays on the street.
+- Saving a photo on a phone uses a smaller buffer.
+- If a phone shuts the page while it is open, the next visit starts with a lighter picture by itself.
+- **Tested** in Chromium and in WebKit (Safari's engine) on Linux: 12 fast openings, 30 random map moves, hours, rooms on all floors, stairs, share, photo, tour, rotation, language, shared link. **Not tested** on a real iPhone.
+
 **The house**
 - The apartments' light well is a real one on all three floors: open to the sky, planted, full-height glass to the twin bedroom and the hall, frosted glass to the bathroom. It is never listed as a room.
 - The plot is a corner. The second street, the carved balcony that wraps the corner, the side loggia and the two tall screens follow the architect's renders.

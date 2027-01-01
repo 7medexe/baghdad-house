@@ -87,9 +87,7 @@ svg.k{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 #plan{position:absolute;inset:0;z-index:10;visibility:hidden;opacity:0;transition:opacity .4s,visibility .4s,background-color .6s,color .4s;--ink:var(--ivory);--dim:#cdbfaa;--halo:rgba(24,16,12,.9);--pan:rgba(29,21,17,.93);color:var(--ink)}
 #plan.on{visibility:visible;opacity:1}#plan.light{--ink:#241a14;--dim:#5b4a3c;--halo:rgba(222,208,188,.92);--pan:rgba(244,235,220,.95)}
 #stage{position:absolute;inset:0;isolation:isolate;touch-action:none;cursor:grab;overflow:hidden}#stage.drag{cursor:grabbing}
-.sheet{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;transition:opacity .35s}
-.sheet img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .6s}
-.sheet.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #ink .here{fill:var(--bronze);fill-opacity:.16;stroke:var(--bronze);stroke-width:2;stroke-linejoin:round}#ink .pick{fill:#fff;fill-opacity:.2;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}#plan.light #ink .pick{fill:#b4652b;stroke:#a5552c}
 #ink .cone{fill:var(--bronze);fill-opacity:.55}#ink .you{fill:#fff;stroke:#a5552c;stroke-width:4}
@@ -127,3 +125,5 @@ svg.k{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 #app:not(.in) #say{top:calc(72px + var(--t));bottom:auto}.gone #gl{visibility:hidden}
 #plan:not(.ink) .lab:not(.me){color:#fbf3e6;text-shadow:0 0 2px rgba(24,14,8,.95),0 0 4px rgba(24,14,8,.9),0 1px 9px rgba(24,14,8,.85),0 0 16px rgba(24,14,8,.6)}
 @media(min-width:821px) and (max-width:1230px) and (min-height:521px){#card{bottom:84px}}
+
+#shots{background:rgba(29,21,17,.93);border-radius:14px;padding:0 6px;width:fit-content;max-width:calc(100vw - 24px);margin:auto}#shots button{opacity:1;color:#d9cbb6;text-shadow:none}#shots button[aria-pressed=true]{color:#f5ecdd}
