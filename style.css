@@ -125,3 +125,5 @@ svg.k{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stro
 @media(pointer:fine){body:not(.keys) #app:not(.big) #step{display:none}}
 .calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}
 #app:not(.in) #say{top:calc(72px + var(--t));bottom:auto}.gone #gl{visibility:hidden}
+#plan:not(.ink) .lab:not(.me){color:#fbf3e6;text-shadow:0 0 2px rgba(24,14,8,.95),0 0 4px rgba(24,14,8,.9),0 1px 9px rgba(24,14,8,.85),0 0 16px rgba(24,14,8,.6)}
+@media(min-width:821px) and (max-width:1230px) and (min-height:521px){#card{bottom:84px}}
